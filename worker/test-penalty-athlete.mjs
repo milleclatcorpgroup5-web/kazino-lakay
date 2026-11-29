@@ -93,6 +93,20 @@ assert.equal(refinedLegSkin.roughness, 0.88, 'Leg skin must use a matte, natural
 assert.equal(refinedLegSkin.metalness, 0, 'Human skin must not have metallic response.');
 assert.equal(refinedLegSkin.clearcoat, 0, 'Leg skin must not have a plastic clearcoat.');
 assert.equal(refinePenaltyLegSkinMaterial(legSkin, 'Football_Shorts'), legSkin, 'Clothing must not be mistaken for exposed leg skin.');
+for (const clothingName of [
+  'Football_Shorts_Mesh',
+  'Goalkeeper_Shirt',
+  'Goalkeeper_Gloves',
+  'Football_Socks',
+  'Football_Boots',
+  'Training_Uniform_Fabric'
+]) {
+  assert.equal(
+    refinePenaltyLegSkinMaterial(legSkin, clothingName),
+    legSkin,
+    `Clothing/equipment object "${clothingName}" must retain its original material.`
+  );
+}
 // Standard PBR materials do not expose PhysicalMaterial-only clearcoat fields.
 // The helper must still refine their diffuse/metallic response without inventing those fields.
 const standardLegSkin = new THREE.MeshStandardMaterial({ name: 'Leg_Skin', roughness: 0.22, metalness: 0.08 });
