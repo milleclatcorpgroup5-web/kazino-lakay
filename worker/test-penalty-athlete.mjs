@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { animatePenaltyAthlete } from '../src/games/penalty-athlete.js';
-import { getPenaltyRigMode, resolvePenaltyRigClip } from '../src/games/penalty-rig.js';
+import { addFootballBootDetails, getPenaltyRigMode, resolvePenaltyRigClip } from '../src/games/penalty-rig.js';
 
 assert.equal(getPenaltyRigMode(), 'idle', 'The striker must stand in a natural idle cycle before the penalty.');
 assert.equal(getPenaltyRigMode({keeper:true}), 'keeperReady', 'The goalkeeper must begin in a ready stance.');
@@ -69,3 +70,17 @@ animatePenaltyAthlete(keeper,2.1,{dive:1,side:1});
 assertFiniteRig(keeper,'Goalkeeper dive');
 assert.ok(keeper.position.y >= 0,'Goalkeeper dive must not send the root below the pitch.');
 console.log('Penalty athlete rig validation passed (idle, run-up, kick, celebration selection and goalkeeper dive).');
+
+// Football boot details must attach to both animated foot bones, not the scene root.
+const bootRig = new THREE.Group();
+const leftFoot = new THREE.Bone(); leftFoot.name = 'mixamorig:LeftFoot';
+const rightFoot = new THREE.Bone(); rightFoot.name = 'mixamorig:RightFoot';
+bootRig.add(leftFoot, rightFoot);
+assert.equal(addFootballBootDetails(bootRig, false), 2, 'Both striker foot bones must receive boot details.');
+for (const foot of [leftFoot, rightFoot]) {
+  assert.ok(foot.getObjectByName('PenaltyFootballBootOutsole'), 'Each foot must have an outsole.');
+  assert.equal(foot.getObjectsByProperty('name', 'PenaltyFootballBootStud').length, 6, 'Each football boot must have six studs.');
+  assert.equal(foot.getObjectsByProperty('name', 'PenaltyFootballBootLace').length, 4, 'Each football boot must have four lace bars.');
+}
+assert.equal(addFootballBootDetails(bootRig, true), 2, 'Boot decoration must remain idempotent on repeated attachment.');
+console.log('Penalty football boot detail validation passed (both feet, outsole, studs, laces and duplicate protection).');
