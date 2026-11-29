@@ -226,15 +226,15 @@ export function animatePenaltyAthlete(actor,time,{run=0,runPhase=0,kick=0,follow
   const idle=1-Math.max(run,dive);
   actor.position.y=(u.groundOffset||0)+Math.abs(breath)*.009*idle+Math.sin(runPhase*2)*.035*run+Math.sin(dive*Math.PI)*.24*dive;
   // Shoulder/torso mechanics: forward lean during acceleration, then a counter-rotation through contact.
-  u.torso.rotation.x=(u.keeper?-.26:-.11)-run*.13+kick*.09+follow*.045-dive*.12;
+  u.torso.rotation.x=(u.keeper?-.38:-.11)-run*.13+kick*.09+follow*.045-dive*.12;
   u.torso.rotation.z=side*dive*.22+Math.sin(time*1.25+u.breathPhase)*.012*idle;
   u.torso.rotation.y=(u.keeper?0:.30)+Math.sin(time*.7+u.breathPhase)*.018*idle;
   u.torso.scale.y=1+breath*.004;
   // Opposing arm swing during the approach; arms open and reach during a keeper dive.
   u.armL.shoulder.rotation.x=(u.keeper?-.12:-.16)-runWave*.30-run*.02+kick*.12-follow*.08;
   u.armR.shoulder.rotation.x=(u.keeper?-.12:.28)-runCounter*.30+run*.02-kick*.12+follow*.08;
-  u.armL.shoulder.rotation.z=(u.keeper?-.42:-.20)+run*.12+dive*(-.48-side*.18);
-  u.armR.shoulder.rotation.z=(u.keeper?.42:.20)-run*.12+dive*(.48-side*.18);
+  u.armL.shoulder.rotation.z=(u.keeper?-.58:-.20)+run*.12+dive*(-.48-side*.18);
+  u.armR.shoulder.rotation.z=(u.keeper?.58:.20)-run*.12+dive*(.48-side*.18);
   u.armL.elbow.rotation.x=-.22*run-dive*.22+(u.keeper?idle*-.42:0);
   u.armR.elbow.rotation.x=-.58*run-dive*.22+(u.keeper?idle*-.42:0);
   u.armL.wrist.rotation.x=-kick*.12;
@@ -244,7 +244,7 @@ export function animatePenaltyAthlete(actor,time,{run=0,runPhase=0,kick=0,follow
   u.legR.hip.rotation.x=(u.keeper?0:.24)-runCounter*.48+kick*.28-follow*.12-dive*.2;
   u.legL.hip.rotation.z=-side*dive*.12;
   u.legR.hip.rotation.z=side*dive*.12;
-  u.legL.knee.rotation.x=Math.max(0,runWave)*.58+kick*.12+follow*.2+dive*.65+(u.keeper?idle*.34:.22*idle);
+  u.legL.knee.rotation.x=Math.max(0,runWave)*.58+kick*.12+follow*.2+dive*.65+(u.keeper?idle*.52:.22*idle);
   u.legR.knee.rotation.x=Math.max(0,runCounter)*.58+kick*.24+follow*.08+dive*.52+(u.keeper?idle*.34:0);
   u.legL.ankle.rotation.x=kick*.18-run*.08;
   u.legR.ankle.rotation.x=-kick*.12-run*.08;

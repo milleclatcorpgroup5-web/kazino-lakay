@@ -43,7 +43,16 @@ export async function loadPenaltyRigTemplate(keeper = false) {
     const promise = (async () => {
       const loader = new GLTFLoader();
       const url = PENALTY_PLAYER_MODEL_URLS[role];
-      const gltf = await loader.loadAsync(url);
+      const assetUrl = new URL(url, document.baseURI);
+      const response = await fetch(assetUrl.href, { cache: 'force-cache', credentials: 'same-origin' });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} while loading ${role} GLB at ${assetUrl.pathname}`);
+      }
+      const buffer = await response.arrayBuffer();
+      const basePath = assetUrl.href.slice(0, assetUrl.href.lastIndexOf('/') + 1);
+      const gltf = await new Promise((resolve, reject) => {
+        loader.parse(buffer, basePath, resolve, reject);
+      });
       if (!gltf.scene || !gltf.animations?.length) {
         throw new Error(`The ${role} GLB is missing its scene or animation clips.`);
       }
