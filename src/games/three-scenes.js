@@ -507,10 +507,31 @@ function addStadium(scene,accent,options={}) {
   // Players are positioned exactly as specified; each visual is fitted to real height.
   const KEEPER_KIT={shirt:'#2a63cf',sleeves:'#2a63cf',sidePanels:'#1b46a0',shorts:'#1b46a0',socks:'#2a63cf',gloves:'#e8e8e8',glovesBack:'#19d3e6',glovesStrap:'#1b46a0',boots:'#15181d',bootsAccent:'#19d3e6',skin:'#d9a37a',hair:'#241810',socksStripe:'#dce8ff',beard:'stubble',number:1,name:'PERUZZI',height:1.90};
   const SHOOTER_KIT={shirt:'#b3122c',shirtTrim:'#8f0f23',shorts:'#b3122c',shortsStripe:'#ffffff',socks:'#b3122c',socksStripe:'#ffffff',boots:'#19d3e6',bootsAccent:'#ffffff',skin:'#c9976e',hair:'#2b1d14',beard:'short',tattooSleeve:true,number:10,name:'MESSI',height:1.70};
-  const keeper=addFootballer(scene,0,-10.7,KEEPER_KIT.shirt,true,options.keeperName||'ANGELO PERUZZI',1,KEEPER_KIT.shorts,1.90,KEEPER_KIT);
+  const keeperName=options.keeperName||'ANGELO PERUZZI';
+  const strikerName=options.playerName||team.player?.name||'Lionel Messi';
+  const keeper=addFootballer(scene,0,-10.7,KEEPER_KIT.shirt,true,keeperName,1,KEEPER_KIT.shorts,1.90,KEEPER_KIT);
   keeper.rotation.y=0;
-  const striker=addFootballer(scene,2.2,1.5,SHOOTER_KIT.shirt,false,options.playerName||team.player?.name||'Lionel Messi',SHOOTER_KIT.number,SHOOTER_KIT.shorts,1.70,SHOOTER_KIT);
-  striker.rotation.y=-.5;
+  const striker=addFootballer(scene,2.2,1.5,SHOOTER_KIT.shirt,false,strikerName,SHOOTER_KIT.number,SHOOTER_KIT.shorts,1.70,SHOOTER_KIT);
+  // The striker faces the goal (negative Z), so the camera sees the shirt back,
+  // name and number — matching a broadcast penalty-camera composition.
+  striker.rotation.y=Math.PI-.16;
+
+  const keeperTag=makeLabelSprite(keeperName,'#f5f8ff');
+  keeperTag.scale.set(1.72,.43,1);
+  keeperTag.position.set(0,2.75,-10.7);
+  scene.add(keeperTag);
+  const strikerTag=makeLabelSprite(strikerName,'#ffffff');
+  strikerTag.scale.set(1.9,.48,1);
+  strikerTag.position.set(2.2,2.55,1.5);
+  scene.add(strikerTag);
+  const pointer=new THREE.Mesh(
+    new THREE.ConeGeometry(.105,.22,3),
+    new THREE.MeshBasicMaterial({color:'#23e4e8',toneMapped:false})
+  );
+  pointer.rotation.z=Math.PI;
+  pointer.position.set(2.2,2.15,1.5);
+  pointer.renderOrder=8;
+  scene.add(pointer);
 
   // 22 cm match ball, lifted 5 mm to avoid z-fighting with the pitch.
   const ballGroup=new THREE.Group();
@@ -531,7 +552,7 @@ function addStadium(scene,accent,options={}) {
   shadow.renderOrder=5;
   scene.add(shadow);
 
-  return {ball:ballGroup,striker,keeper,penaltySpotZ:spotZ,goalLineZ};
+  return {ball:ballGroup,striker,keeper,keeperTag,strikerTag,pointer,penaltySpotZ:spotZ,goalLineZ};
 }
 
 function numberForTeam(team) { return Number(team.player?.shirtNumber||10); }
@@ -770,6 +791,8 @@ export function mountGame3D(container, gameId, options={}) {
         stage.striker.rotation.x=-run*.09-kick*.1+follow*.04;
         stage.striker.rotation.z=Math.sin(runPhase)*-.045*run;
         animatePenaltyAthlete(stage.striker,t,{run,runPhase,kick,follow,delta});
+        if(stage.strikerTag) stage.strikerTag.position.set(stage.striker.position.x,stage.striker.position.y+2.05,stage.striker.position.z);
+        if(stage.pointer) stage.pointer.position.set(stage.striker.position.x,stage.striker.position.y+1.78,stage.striker.position.z);
       }
       if(gameId==='penalty'&&stage.keeper){
         const dive=penaltyElapsed<0?0:smooth01((penaltyElapsed-.58)/.60);
@@ -780,6 +803,7 @@ export function mountGame3D(container, gameId, options={}) {
         stage.keeper.rotation.x=-dive*.13;
         stage.keeper.rotation.y=side*.14*dive;
         animatePenaltyAthlete(stage.keeper,t,{dive,side,delta});
+        if(stage.keeperTag) stage.keeperTag.position.set(stage.keeper.position.x,stage.keeper.position.y+2.28,stage.keeper.position.z);
       }
       if(gameId==='penalty') scene.userData.penaltyFlags?.forEach(flag=>{flag.rotation.z=Math.sin(t*2.1+flag.userData.wave)*.14;});
       if(ring) ring.rotation.z+=.0015;
