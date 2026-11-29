@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { animatePenaltyAthlete } from '../src/games/penalty-athlete.js';
-import { addFootballBootDetails, getPenaltyRigMode, resolvePenaltyRigClip } from '../src/games/penalty-rig.js';
+import { addFootballBootDetails, refinePenaltyLegSkinMaterial, getPenaltyRigMode, resolvePenaltyRigClip } from '../src/games/penalty-rig.js';
 
 assert.equal(getPenaltyRigMode(), 'idle', 'The striker must stand in a natural idle cycle before the penalty.');
 assert.equal(getPenaltyRigMode({keeper:true}), 'keeperReady', 'The goalkeeper must begin in a ready stance.');
@@ -84,3 +84,13 @@ for (const foot of [leftFoot, rightFoot]) {
 }
 assert.equal(addFootballBootDetails(bootRig, true), 2, 'Boot decoration must remain idempotent on repeated attachment.');
 console.log('Penalty football boot detail validation passed (both feet, outsole, studs, laces and duplicate protection).');
+
+// Leg skin should keep its original texture maps while losing the waxy plastic specular look.
+const legSkin = new THREE.MeshPhysicalMaterial({ name: 'Leg_Skin', roughness: 0.28, metalness: 0.12, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+const refinedLegSkin = refinePenaltyLegSkinMaterial(legSkin, 'Left_Thigh');
+assert.notEqual(refinedLegSkin, legSkin, 'Leg skin material must be cloned, not mutate the shared source.');
+assert.equal(refinedLegSkin.roughness, 0.88, 'Leg skin must use a matte, natural roughness response.');
+assert.equal(refinedLegSkin.metalness, 0, 'Human skin must not have metallic response.');
+assert.equal(refinedLegSkin.clearcoat, 0, 'Leg skin must not have a plastic clearcoat.');
+assert.equal(refinePenaltyLegSkinMaterial(legSkin, 'Football_Shorts'), legSkin, 'Clothing must not be mistaken for exposed leg skin.');
+console.log('Penalty natural leg-skin material validation passed.');
