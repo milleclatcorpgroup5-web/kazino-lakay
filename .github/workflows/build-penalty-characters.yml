@@ -3,7 +3,7 @@ name: Build realistic Penalty Lakay GLB characters
 on:
   workflow_dispatch:
   push:
-    branches: [main, fix/penalty-ara3d-016-football-kit-glbs]
+    branches: [main, fix/penalty-ara3d-016-football-kit-glbs, feature/penalty-players-only-upgrade]
     paths:
       - "characters/penalty-shooter.json"
       - "characters/penalty-keeper.json"
@@ -48,6 +48,8 @@ jobs:
           const schema = JSON.parse(fs.readFileSync('/tmp/ara-character-schema.json', 'utf8'));
           const params = schema.properties?.params?.properties;
           const required = {
+            skin: ['young_african_male', 'middleage_african_male'],
+            facialHair: ['short_beard'],
             top: ['football_shirt', 'uniform_shirt_long'],
             bottom: ['cargo_shorts'],
             shoes: ['shoes03'],
@@ -72,7 +74,7 @@ jobs:
 
       - name: Generate high-detail rigged striker GLB
         run: |
-          npx --yes "ara3d@$ARA3D_VERSION" export --params characters/penalty-shooter.json --detail high --animations idle,walk,run,soccer_shoot,cheer --out /tmp/penalty-shooter --debug
+          npx --yes "ara3d@$ARA3D_VERSION" export --params characters/penalty-shooter.json --detail high --animations idle,walk,run,shoot_football,cheer --out /tmp/penalty-shooter --debug
           mkdir -p public/models
           MODEL="$(find /tmp/penalty-shooter -type f -name '*.glb' -print -quit)"
           if [ -z "$MODEL" ]; then
@@ -85,7 +87,7 @@ jobs:
 
       - name: Generate high-detail rigged goalkeeper GLB
         run: |
-          npx --yes "ara3d@$ARA3D_VERSION" export --params characters/penalty-keeper.json --detail high --animations idle,walk,run,keeper_ready,keeper_catch,keeper_dive_left,keeper_dive_right,keeper_low_dive_left,keeper_low_dive_right --out /tmp/penalty-keeper --debug
+          npx --yes "ara3d@$ARA3D_VERSION" export --params characters/penalty-keeper.json --detail high --animations idle,walk,run,goalkeeper_ready,goalkeeper_catch,goalkeeper_dive_left,goalkeeper_dive_right,goalkeeper_low_dive_left,goalkeeper_low_dive_right --out /tmp/penalty-keeper --debug
           MODEL="$(find /tmp/penalty-keeper -type f -name '*.glb' -print -quit)"
           if [ -z "$MODEL" ]; then
             echo "::error::Ara 3D completed without producing a goalkeeper GLB."
