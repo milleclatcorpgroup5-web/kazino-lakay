@@ -86,7 +86,7 @@ assert.equal(addFootballBootDetails(bootRig, true), 2, 'Boot decoration must rem
 console.log('Penalty football boot detail validation passed (both feet, outsole, studs, laces and duplicate protection).');
 
 // Leg skin should keep its original texture maps while losing the waxy plastic specular look.
-const legSkin = new THREE.MeshStandardMaterial({ name: 'Leg_Skin', roughness: 0.28, metalness: 0.12 });
+const legSkin = new THREE.MeshPhysicalMaterial({ name: 'Leg_Skin', roughness: 0.28, metalness: 0.12, clearcoat: 0.7, clearcoatRoughness: 0.2 });
 const refinedLegSkin = refinePenaltyLegSkinMaterial(legSkin, 'Left_Thigh');
 assert.notEqual(refinedLegSkin, legSkin, 'Leg skin material must be cloned, not mutate the shared source.');
 assert.equal(refinedLegSkin.roughness, 0.88, 'Leg skin must use a matte, natural roughness response.');
