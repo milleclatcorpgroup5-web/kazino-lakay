@@ -79,6 +79,11 @@ export async function loadPenaltyRigTemplate(keeper = false) {
 // Keep the original anatomy, UVs and skin maps; reduce the waxy/plastic response.
 export function refinePenaltyLegSkinMaterial(source, objectName = '') {
   const label = `${source?.name || ''} ${objectName}`.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  // Clothing and equipment must never be treated as exposed leg skin, even when
+  // a shared GLB material is named "Leg_Skin". Mesh identity takes precedence.
+  if (/(shorts?|shirt|jersey|sock|trouser|pants|fabric|cloth|uniform|boot|shoe|glove)/.test(label)) {
+    return source;
+  }
   if (!/(leg|thigh|calf|shin|knee|lowerlimb|upperlimb)/.test(label) || !/(skin|body|leg|limb|human)/.test(label)) {
     return source;
   }
