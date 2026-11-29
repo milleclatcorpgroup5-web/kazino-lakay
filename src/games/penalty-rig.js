@@ -152,6 +152,70 @@ function hideProceduralBody(actor) {
   for (const child of actor.children) child.visible = false;
 }
 
+// Adds football-specific outsole, studs and lace details to the existing GLB boots.
+// These details are parented to the humanoid foot bones, so they follow every animation.
+export function addFootballBootDetails(rig, keeper = false) {
+  const footBones = new Map();
+  rig?.traverse?.((node) => {
+    if (!node.isBone) return;
+    const key = normalizedClipName(node.name);
+    if (key.endsWith('leftfoot')) footBones.set('left', node);
+    if (key.endsWith('rightfoot')) footBones.set('right', node);
+  });
+
+  const trim = new THREE.MeshStandardMaterial({
+    color: keeper ? '#18c9dc' : '#d5b45b', roughness: 0.62, metalness: 0.08
+  });
+  const outsole = new THREE.MeshStandardMaterial({
+    color: '#171b21', roughness: 0.86, metalness: 0.02
+  });
+  const lace = new THREE.MeshStandardMaterial({
+    color: '#e8e9e5', roughness: 0.78, metalness: 0
+  });
+
+  for (const [side, bone] of footBones) {
+    if (bone.getObjectByName('PenaltyFootballBootDetail')) continue;
+    const detail = new THREE.Group();
+    detail.name = 'PenaltyFootballBootDetail';
+
+    // A thin, dark outsole sits under the existing shoe rather than replacing it.
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.014, 0.225), outsole);
+    sole.name = 'PenaltyFootballBootOutsole';
+    sole.position.set(0, -0.066, 0.045);
+    detail.add(sole);
+
+    // Six short moulded studs provide the unmistakable football-boot profile.
+    for (const x of [-0.034, 0, 0.034]) {
+      for (const z of [-0.025, 0.055]) {
+        const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.025, 10), trim);
+        stud.name = 'PenaltyFootballBootStud';
+        stud.position.set(x, -0.085, z);
+        detail.add(stud);
+      }
+    }
+
+    // Fine raised lace bars and a small heel accent add detail without changing the shoe silhouette.
+    for (let i = 0; i < 4; i++) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.047, 0.004, 0.008), lace);
+      bar.name = 'PenaltyFootballBootLace';
+      bar.position.set(0, 0.045, -0.005 + i * 0.025);
+      detail.add(bar);
+    }
+    const heel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.008, 0.018), trim);
+    heel.name = 'PenaltyFootballBootHeelAccent';
+    heel.position.set(0, -0.054, -0.065);
+    detail.add(heel);
+
+    detail.traverse((part) => {
+      if (!part.isMesh) return;
+      part.castShadow = true;
+      part.receiveShadow = true;
+    });
+    bone.add(detail);
+  }
+  return footBones.size;
+}
+
 export async function attachPenaltyRig(actor, { isActive = () => true } = {}) {
   if (!actor?.userData || actor.userData.rigRoot) return false;
   const keeper = Boolean(actor.userData.keeper);
@@ -180,6 +244,8 @@ export async function attachPenaltyRig(actor, { isActive = () => true } = {}) {
 
     hideProceduralBody(actor);
     actor.add(rig);
+    const decoratedFeet = addFootballBootDetails(rig, keeper);
+    if (decoratedFeet < 2) console.warn(`[Penalty Lakay] ${keeper ? 'Goalkeeper' : 'Striker'} GLB exposes only ${decoratedFeet}/2 foot bones; boot details were applied where possible.`);
 
     const mixer = new THREE.AnimationMixer(rig);
     actor.userData.rigRoot = rig;
