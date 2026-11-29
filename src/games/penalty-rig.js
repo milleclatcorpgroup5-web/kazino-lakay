@@ -75,6 +75,25 @@ export async function loadPenaltyRigTemplate(keeper = false) {
   return templatePromises.get(role);
 }
 
+// Refine only the exposed leg-skin materials on the existing skinned GLB.
+// Keep the original anatomy, UVs and skin maps; reduce the waxy/plastic response.
+export function refinePenaltyLegSkinMaterial(source, objectName = '') {
+  const label = `${source?.name || ''} ${objectName}`.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  if (!/(leg|thigh|calf|shin|knee|lowerlimb|upperlimb)/.test(label) || !/(skin|body|leg|limb|human)/.test(label)) {
+    return source;
+  }
+  const material = source.clone();
+  if ('roughness' in material) material.roughness = Math.max(Number(material.roughness) || 0, 0.88);
+  if ('metalness' in material) material.metalness = 0;
+  if ('clearcoat' in material) material.clearcoat = 0;
+  if ('clearcoatRoughness' in material) material.clearcoatRoughness = 1;
+  if ('specularIntensity' in material) material.specularIntensity = Math.min(Number(material.specularIntensity) || 0.12, 0.16);
+  if ('ior' in material) material.ior = 1.38;
+  if ('envMapIntensity' in material) material.envMapIntensity = Math.min(Number(material.envMapIntensity) || 0.5, 0.55);
+  material.needsUpdate = true;
+  return material;
+}
+
 function recolorMaterial(source, objectName, kit, keeper) {
   const target = source.clone();
   const label = `${source.name || ''} ${objectName || ''}`.toLowerCase().replace(/[^a-z0-9]+/g, '_');
@@ -238,8 +257,8 @@ export async function attachPenaltyRig(actor, { isActive = () => true } = {}) {
       if (object.isSkinnedMesh) object.frustumCulled = false;
       const kit = actor.userData.kit || {};
       object.material = Array.isArray(object.material)
-        ? object.material.map((entry) => recolorMaterial(entry, object.name, kit, keeper))
-        : recolorMaterial(object.material, object.name, kit, keeper);
+        ? object.material.map((entry) => refinePenaltyLegSkinMaterial(recolorMaterial(entry, object.name, kit, keeper), object.name))
+        : refinePenaltyLegSkinMaterial(recolorMaterial(object.material, object.name, kit, keeper), object.name);
     });
 
     hideProceduralBody(actor);
