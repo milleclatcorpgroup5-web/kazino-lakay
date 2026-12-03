@@ -611,3 +611,46 @@
 .stage-penalty .penalty-scene-unavailable span{
   max-width:34rem;color:#c9d5e2;font-size:13px;line-height:1.55;
 }
+
+
+/* Kazino Lakay — shared game UX polish for all non-Penalty tables */
+.kl-game-screen .kl-stage-wrap{min-width:0;gap:clamp(12px,2vw,20px)}
+.kl-game-screen .casino-stage{border:1px solid rgba(255,255,255,.16);background:linear-gradient(145deg,rgba(17,31,49,.98),rgba(7,15,27,.98));}
+.kl-game-screen .stage-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.kl-game-screen .stage-live,.kl-game-screen .stage-game-name{min-width:0}
+.kl-game-screen .stage-visual{min-width:0}
+.kl-game-screen .stage-caption{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.kl-game-screen .stage-caption strong{font-weight:900;letter-spacing:.025em}
+.kl-game-screen .stage-caption span{max-width:62ch;line-height:1.5}
+.kl-game-screen .kl-play-panel{min-width:0;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:linear-gradient(145deg,rgba(18,31,48,.96),rgba(9,17,30,.98));box-shadow:0 16px 34px rgba(0,0,0,.25)}
+.kl-game-screen .kl-play-panel button,.kl-game-screen .kl-play-panel select,.kl-game-screen .kl-play-panel input{min-height:44px}
+.kl-game-screen .kl-play-panel button{touch-action:manipulation}
+.kl-game-screen .kl-play-panel button:focus-visible,.kl-game-screen .kl-play-panel select:focus-visible,.kl-game-screen .kl-play-panel input:focus-visible{outline:3px solid #72e6d0;outline-offset:3px}
+.kl-game-screen .stage-visual-3d .playing-card{transform-origin:center bottom;animation:kl-card-deal .42s cubic-bezier(.2,.75,.25,1) both}
+.kl-game-screen .stage-visual-3d .die-face{transform-origin:center;animation:kl-dice-settle .55s cubic-bezier(.18,.72,.25,1) both}
+.kl-game-screen .stage-visual-3d .stage-result{font-variant-numeric:tabular-nums}
+.kl-game-screen .stage-visual-3d .keno-ball.is-hit,.kl-game-screen .stage-visual-3d .bingo-cell.is-called{filter:brightness(1.2);box-shadow:0 0 0 2px rgba(255,255,255,.62),0 0 18px rgba(93,226,197,.32)}
+.kl-game-screen .kl-game-footer{min-width:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@keyframes kl-card-deal{from{opacity:0;transform:translate3d(0,-16px,24px) rotateY(-12deg) scale(.94)}to{opacity:1;transform:translate3d(0,0,34px) rotateY(-4deg) scale(1)}}
+@keyframes kl-dice-settle{0%{opacity:.55;transform:translateZ(70px) rotateX(70deg) rotateY(50deg)}75%{opacity:1;transform:translateZ(28px) rotateX(-8deg) rotateY(-8deg)}100%{transform:translateZ(36px) rotateX(14deg) rotateY(-15deg)}}
+@media(max-width:760px){
+  .kl-game-screen{perspective:none}
+  .kl-game-screen .kl-stage-wrap{perspective:none;transform:none}
+  .kl-game-screen .casino-stage{transform:none;border-radius:16px}
+  .kl-game-screen .stage-visual-3d{perspective:700px}
+  .kl-game-screen .stage-caption{display:grid;gap:4px}
+  .kl-game-screen .stage-caption span{max-width:none}
+  .kl-game-screen .kl-play-panel{padding:clamp(12px,3vw,18px);transform:none}
+  .kl-game-screen .kl-game-footer{transform:none}
+}
+@media(max-width:420px){
+  .kl-game-screen .stage-topline{align-items:flex-start}
+  .kl-game-screen .stage-game-name{font-size:.72rem}
+  .kl-game-screen .stage-visual{min-height:220px}
+  .kl-game-screen .stage-visual-3d .playing-card{transform:scale(.88);margin-inline:-2px}
+  .kl-game-screen .stage-visual-3d .die-face{transform:scale(.9)}
+  .kl-game-screen .kl-play-panel button{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+  .kl-game-screen .stage-visual-3d .playing-card,.kl-game-screen .stage-visual-3d .die-face{animation:none!important}
+}
